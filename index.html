@@ -13,6 +13,8 @@
       --border: rgba(255, 255, 255, 0.10);
       --text: #f3f4f6;
       --muted: #9ca3af;
+      --btn-bg: #f3f4f6;
+      --btn-text: #0b0d12;
     }
     @media (prefers-color-scheme: light) {
       :root {
@@ -21,9 +23,12 @@
         --border: #e2e8f0;
         --text: #0f172a;
         --muted: #475569;
+        --btn-bg: #0f172a;
+        --btn-text: #ffffff;
       }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
       min-height: 100vh;
       display: flex;
@@ -43,30 +48,64 @@
       background: var(--card);
       border: 1px solid var(--border);
     }
-    h1 {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      margin-bottom: 14px;
+    h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 14px; }
+    p { font-size: 14.5px; line-height: 1.75; color: var(--muted); }
+    .en { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13.5px; }
+    .action {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
     }
-    p {
-      font-size: 14.5px;
-      line-height: 1.75;
-      color: var(--muted);
-    }
-    .en {
-      margin-top: 16px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 13.5px;
+    iframe.stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
   </style>
 </head>
 <body>
-  <main>
+  <main id="notice">
     <h1>访问说明</h1>
     <p>出于隐私考虑，原内容已转为私有。如需访问，请联系网站所有者并提供您的 GitHub 用户名，以获取访问权限。</p>
     <p class="en">For privacy reasons, the original content has been moved to private access. To request access, please contact the site owner and provide your GitHub username.</p>
   </main>
+  <script>
+    (function () {
+      fetch('./config.json', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (cfg) {
+          if (!cfg || typeof cfg.url !== 'string') return;
+          var target = cfg.url.trim();
+          if (!/^https:\/\//i.test(target)) return;
+          if (cfg.mode === 'redirect') {
+            window.location.replace(target);
+          } else if (cfg.mode === 'embed') {
+            var frame = document.createElement('iframe');
+            frame.className = 'stage';
+            frame.src = target;
+            frame.allowFullscreen = true;
+            document.body.innerHTML = '';
+            document.body.style.padding = '0';
+            document.body.appendChild(frame);
+          } else if (cfg.mode === 'link') {
+            var a = document.createElement('a');
+            a.className = 'action';
+            a.href = target;
+            a.rel = 'noopener noreferrer';
+            a.textContent = (cfg.label && String(cfg.label).trim()) || 'Continue';
+            document.getElementById('notice').appendChild(a);
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>
